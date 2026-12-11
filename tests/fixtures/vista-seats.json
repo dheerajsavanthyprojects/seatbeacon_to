@@ -1,0 +1,42 @@
+{
+  "layout": {
+    "totalRows": 5,
+    "totalColumns": 9,
+    "standardSeats": {
+      "rows": [
+        {
+          "number": 4,
+          "physicalNumber": 1,
+          "label": "D",
+          "seats": [
+            { "id": "1_1_1", "column": 1, "label": "D8", "type": "Standard" },
+            { "id": "1_1_2", "column": 2, "label": "D7", "type": "Companion" },
+            { "id": "1_1_4", "column": 4, "label": "D6", "type": "Standard" },
+            { "id": "1_1_5", "column": 5, "label": "D5", "type": "Standard" },
+            { "id": "1_1_6", "column": 6, "label": "D4", "type": "Standard" },
+            { "id": "1_1_7", "column": 7, "label": "D3", "type": "Recliner" }
+          ]
+        },
+        { "number": 2, "physicalNumber": 3, "label": "", "seats": [] },
+        {
+          "number": 1,
+          "physicalNumber": 4,
+          "label": "A",
+          "seats": [
+            { "id": "1_4_4", "column": 4, "label": "A2", "type": "Standard" },
+            { "id": "1_4_5", "column": 5, "label": "A1", "type": "Wheelchair" }
+          ]
+        }
+      ]
+    }
+  },
+  "availability": [
+    { "id": "1_1_1", "status": "Available" },
+    { "id": "1_1_2", "status": "Available" },
+    { "id": "1_1_4", "status": "Available" },
+    { "id": "1_1_5", "status": "Available" },
+    { "id": "1_1_6", "status": "Broken" },
+    { "id": "1_1_7", "status": "Available" },
+    { "id": "1_4_5", "status": "Available" }
+  ]
+}

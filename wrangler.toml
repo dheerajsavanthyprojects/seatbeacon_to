@@ -1,0 +1,25 @@
+name = "seatbeacon-to"
+main = "src/worker/index.ts"
+compatibility_date = "2026-12-01"
+preview_urls = false
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api", "/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "seatbeacon-to"
+database_id = "fe6b6024-355a-437b-9ff8-7ed586381462"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+CINEPLEX_PROVIDER = "cineplex"
+BROWSERLESS_DAILY_LIMIT = "8"
+NOTIFICATION_COOLDOWN_MINUTES = "30"
+NOTIFICATION_SCORE_IMPROVEMENT = "12"

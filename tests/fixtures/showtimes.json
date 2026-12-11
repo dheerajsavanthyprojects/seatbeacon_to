@@ -1,0 +1,31 @@
+[
+  {
+    "theatre": "Scotiabank Theatre Toronto",
+    "theatreId": 1001,
+    "dates": [
+      {
+        "startDate": "2026-12-18T00:00:00",
+        "movies": [
+          {
+            "id": 2001,
+            "name": "Example Film",
+            "experiences": [
+              {
+                "experienceTypes": ["IMAX 70MM FILM", "Dolby Atmos"],
+                "sessions": [
+                  {
+                    "vistaSessionId": 3001,
+                    "areaCode": "0000000001",
+                    "showStartDateTime": "2026-12-18T18:00:00",
+                    "showStartDateTimeUtc": "2026-12-18T23:00:00Z",
+                    "ticketingUrl": "https://apis.cineplex.com/prod/ticketing/api/v1/routing/redirect-to-ticketing?VistaSessionId=3001&VISTAHOCategoryCode=0000000001&LocationId=1001&IsSeriesShowtime=False&privateFixtureField=omit"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
