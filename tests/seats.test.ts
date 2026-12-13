@@ -116,3 +116,37 @@ it("checks every seat against custom zones and configurable exclusions", () => {
     scoreSeats(map, 3, preferences, { ...thresholds, outer: 0.48 }),
   ).toEqual([]);
 });
+
+it("counts seating rows rather than empty aisle bands when excluding the front", () => {
+  const rows = [
+    "AA",
+    "BB",
+    "CC",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+  ].map((label, index) => ({
+    ...row(index < 3 ? index + 1 : index + 3, 12),
+    label,
+  }));
+  rows.push({ label: "aisle", depth: 4, seats: [] });
+  const groups = scoreSeats({ rows }, 1, {
+    preset: "Custom",
+    rows: ["Middle", "Back"],
+    horizontal: [],
+    excludeFront: true,
+    excludeOuter: true,
+  });
+  expect(groups.length).toBeGreaterThan(0);
+  expect(
+    groups.some((group) => ["AA", "BB", "CC", "A"].includes(group.row)),
+  ).toBe(false);
+});

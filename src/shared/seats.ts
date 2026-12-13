@@ -31,24 +31,23 @@ const bounds = (values: number[]) =>
 
 export function normalizeSeats(map: SeatMap): Row[] {
   const rows = map.rows
-    .filter((row) => Number.isFinite(row.depth))
+    .filter((row) => Number.isFinite(row.depth) && row.seats.length > 0)
     .sort((a, b) => a.depth - b.depth);
   if (!rows.length) return [];
-  const depth = bounds(rows.map((row) => row.depth));
   const allSeats = rows.flatMap((row) => row.seats);
   const hasGlobalX =
     allSeats.length > 0 && allSeats.every((seat) => Number.isFinite(seat.x));
   const auditorium = hasGlobalX
     ? bounds(allSeats.map((seat) => seat.x!))
     : undefined;
-  return rows.map((row) => {
+  return rows.map((row, rowIndex) => {
     const seats = row.seats
       .filter((seat) => Number.isSafeInteger(seat.position))
       .sort((a, b) => a.position - b.position);
     const scale = auditorium ?? bounds(seats.map((seat) => seat.position));
     return {
       label: row.label,
-      depth: scaled(row.depth, ...depth),
+      depth: scaled(rowIndex, 0, rows.length - 1),
       seats: seats.map((seat) => ({
         ...seat,
         horizontal: scaled(auditorium ? seat.x! : seat.position, ...scale),
