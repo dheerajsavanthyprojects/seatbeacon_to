@@ -384,3 +384,52 @@ it("renders an incomplete theatre page and verifies the seat map over direct HTT
   await provider.fetchSeatMap(show);
   expect(endpoint).toHaveBeenCalledTimes(4);
 });
+
+it("reuses discovered showtimes between cron runs while fetching fresh seat availability", async () => {
+  const load = (name: string) =>
+    readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
+  const raw = JSON.parse(load("vista-seats.json"));
+  const endpoint = vi.fn(async (request: RequestInfo | URL) => {
+    const url = new URL(String(request));
+    if (url.hostname === "production-sfo.browserless.io")
+      return Response.json({
+        state: "working",
+        captures: [
+          { date: "2026-12-18", payload: JSON.parse(load("showtimes.json")) },
+        ],
+      });
+    if (url.pathname.endsWith("/seat-layout")) return Response.json(raw.layout);
+    if (url.pathname.endsWith("/seat-availability"))
+      return Response.json(raw.availability);
+    return new Response(load("theatre.html"), {
+      headers: { "Content-Type": "text/html" },
+    });
+  });
+  const options = { ...env, BROWSERLESS_TOKEN: "synthetic-token" };
+  const tracker = {
+    ...input(),
+    movie: "Example Film",
+    dateFrom: "2026-12-18",
+    dateTo: "2026-12-18",
+    expires: "2026-12-18",
+  };
+  const first = new CineplexProvider(options, [seedTheatres[0]], endpoint);
+  const initial = await first.discoverShowtimes(tracker);
+  await first.fetchSeatMap(initial.screenings[0]);
+  vi.setSystemTime(new Date("2026-12-16T17:07:00Z"));
+  const next = new CineplexProvider(options, [seedTheatres[0]], endpoint);
+  const repeated = await next.discoverShowtimes(tracker);
+  await next.fetchSeatMap(repeated.screenings[0]);
+  expect(repeated.issues).toEqual([]);
+  expect(
+    endpoint.mock.calls.filter(
+      ([url]) =>
+        new URL(String(url)).hostname === "production-sfo.browserless.io",
+    ),
+  ).toHaveLength(1);
+  expect(
+    endpoint.mock.calls.filter(([url]) =>
+      String(url).endsWith("/seat-availability"),
+    ),
+  ).toHaveLength(2);
+});

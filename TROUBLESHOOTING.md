@@ -24,7 +24,7 @@ When adapting to changes, inspect one public response, add or update a fixture w
 
 ## Browserless limits
 
-Confirm the REST token is present, inspect account usage, and check the app's `BROWSERLESS_DAILY_LIMIT` setting. The allowance resets at UTC midnight. A target may be attempted at most once per 15 minutes. The app tries direct HTTP each check and can continue checking seats for previously discovered showtimes if the rendering allowance is exhausted. A narrower date window and fewer theatres make each fallback attempt more useful. [Browserless request configuration](https://docs.browserless.io/rest-apis/request-configuration)
+Confirm the REST token is present, inspect account usage, and check the app's `BROWSERLESS_DAILY_LIMIT` setting. The allowance resets at UTC midnight. A target may be attempted at most once per 15 minutes. The app tries direct HTTP each check. Rendered showtime discovery is cached for up to 24 hours, while seat availability is fetched directly on each scheduled check. A narrower date window and fewer theatres make each fallback attempt more useful. [Browserless request configuration](https://docs.browserless.io/rest-apis/request-configuration)
 
 ## Missed cron runs
 

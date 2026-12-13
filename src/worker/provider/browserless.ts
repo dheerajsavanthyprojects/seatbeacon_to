@@ -24,6 +24,7 @@ const showtimeActions = String.raw`
       const payload = await response.json();
       if (Array.isArray(payload)) captures.push({
         date: target.searchParams.get('date') || target.searchParams.get('startDate') || '',
+        theatreId: target.searchParams.get('locationId') || target.searchParams.get('theatreId') || '',
         payload
       });
     } catch {}
@@ -45,18 +46,19 @@ const showtimeActions = String.raw`
     return true;
   },pattern);
   await wait(1200);
-  const theatreName = await page.evaluate(()=>{
+  const theatreInfo = await page.evaluate(()=>{
     try {
       const find=(value)=> {
         if(!value || typeof value!=='object')return '';
-        if(typeof value.theatreName==='string' && value.theatreId)return value.theatreName;
+        if(typeof value.theatreName==='string' && value.theatreId)return {name:value.theatreName,id:String(value.theatreId)};
         for(const child of Object.values(value)){const name=find(child);if(name)return name;}
         return '';
       };
       return find(JSON.parse(document.querySelector('#__NEXT_DATA__').textContent).props.pageProps);
     }catch{return '';}
   });
-  if (!theatreName) return results('unavailable');
+  if (!theatreInfo) return results('unavailable');
+  const theatreName=theatreInfo.name;
   stage = 'theatre selection';
   await clickButton('^Theatre');
   await wait(300);
@@ -71,7 +73,7 @@ const showtimeActions = String.raw`
   },theatreName);
   if(!picked)return results('unavailable');
   await wait(600);
-  const hasDate = () => captures.some((item)=>item.payload.some((theatre)=>theatre.theatre === theatreName && Array.isArray(theatre.dates) && theatre.dates.some((entry)=>String(entry.startDate || '').slice(0,10) === date)));
+  const hasDate = () => captures.some((item)=>(!item.payload.length && item.date.slice(0,10)===date && item.theatreId===theatreInfo.id) || item.payload.some((theatre)=>theatre.theatre === theatreName && Array.isArray(theatre.dates) && theatre.dates.some((entry)=>String(entry.startDate || '').slice(0,10) === date)));
   if (!blocked && !hasDate()) {
     stage = 'date selection';
     if (!blocked && !hasDate()) {
@@ -125,7 +127,7 @@ export class Browserless {
       );
     const now = Date.now();
     const startOfDay = Math.floor(now / 86400000) * 86400000;
-    const budget = integerSetting(this.env.BROWSERLESS_DAILY_LIMIT, 8, 0, 200);
+    const budget = integerSetting(this.env.BROWSERLESS_DAILY_LIMIT, 10, 0, 200);
     const inserted = await this.env.DB.prepare(
       `
       INSERT INTO browserless_limits(resource,attempted_at)

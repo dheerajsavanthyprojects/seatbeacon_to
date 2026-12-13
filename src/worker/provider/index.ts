@@ -126,7 +126,6 @@ export class CineplexProvider implements Provider {
   private networkCalls = 0;
   private scheduleSources = 0;
   private readonly deadline = Date.now() + 95000;
-  private readonly scheduleWarnings = new Map<string, ProviderError>();
   private blocked = false;
   constructor(
     private env: Env,
@@ -275,8 +274,6 @@ export class CineplexProvider implements Provider {
           );
         }
         const shows = await this.showtimes.get(resource)!;
-        const warning = this.scheduleWarnings.get(resource);
-        if (warning) issues.push(warning);
         return shows;
       } catch (error) {
         issues.push(asProviderError(error));
@@ -291,7 +288,19 @@ export class CineplexProvider implements Provider {
           .map((screening) => [screening.id, screening]),
       ).values(),
     ];
-    return { screenings, issues };
+    return {
+      screenings: screenings.filter(
+        (show) =>
+          tracker.formats.includes("D-BOX") ||
+          !show.formats.includes("D-BOX") ||
+          !screenings.some(
+            (other) =>
+              physicalId(other) === physicalId(show) &&
+              !other.formats.includes("D-BOX"),
+          ),
+      ),
+      issues,
+    };
   }
 
   private async loadShowtimes(
@@ -325,8 +334,7 @@ export class CineplexProvider implements Provider {
     )
       .bind(resource, Date.now() - 86400000)
       .first<{ screenings: string; discovered_at: number }>();
-    if (old && old.discovered_at > Date.now() - 15 * 60000)
-      return JSON.parse(old.screenings) as Screening[];
+    if (old) return JSON.parse(old.screenings) as Screening[];
     if (this.blocked)
       throw new ProviderError(
         "blocked",
@@ -367,16 +375,6 @@ export class CineplexProvider implements Provider {
       /(?:application\/json|ld\+json)/.test(response.contentType)
     )
       return [];
-    if (old) {
-      this.scheduleWarnings.set(
-        resource,
-        new ProviderError(
-          "provider unavailable",
-          "Using previously discovered showtimes while showtime rendering is unavailable.",
-        ),
-      );
-      return JSON.parse(old.screenings) as Screening[];
-    }
     throw (
       unavailable ??
       new ProviderError(

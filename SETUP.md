@@ -23,7 +23,7 @@
 
 1. Sign in to the [Browserless dashboard](https://dashboard.browserless.io/) and get an API token. Keep the token in your password manager or Cloudflare secret storage.
 2. Set `BROWSERLESS_TOKEN` for live mode. For a local live check, change `CINEPLEX_PROVIDER` to `cineplex` in `.dev.vars`, add the token, and restart the Worker. Mock screenings use synthetic data.
-3. The Worker uses the hosted US West endpoint and caps fallback attempts at eight per UTC day by default. Each resource has a separate 15-minute minimum interval. Check the Browserless account's usage and plan limits before increasing the cap. Set `BROWSERLESS_DAILY_LIMIT = "0"` to disable fallback. [Browserless REST endpoints](https://docs.browserless.io/rest-apis/intro)
+3. The Worker uses the hosted US West endpoint and caps fallback attempts at ten per UTC day by default. Each resource has a separate 15-minute minimum interval. Check the Browserless account's usage and plan limits before increasing the cap. Set `BROWSERLESS_DAILY_LIMIT = "0"` to disable fallback. [Browserless REST endpoints](https://docs.browserless.io/rest-apis/intro)
 
 Cineplex's public theatre catalog can load over direct HTTP even when its showtime panel requires JavaScript. Browserless opens the public panel and, when necessary, chooses the day. It observes showtime data requested by the page and uses a rendered public seat preview only when the direct seat data is insufficient.
 
@@ -50,7 +50,7 @@ Keep `SESSION_SECRET` somewhere recoverable. Rotating it signs out existing sess
 
 ## Check and scoring settings
 
-The plain Worker variables in `wrangler.toml` control the Browserless daily limit, notification cooldown, and minimum score improvement. The defaults are 8 fallback attempts per UTC day, 30 minutes between alerts for the same screening and topic, and a 12-point improvement.
+The plain Worker variables in `wrangler.toml` control the Browserless daily limit, notification cooldown, and minimum score improvement. The defaults are 10 fallback attempts per UTC day, 30 minutes between alerts for the same screening and topic, and a 12-point improvement.
 
 Set the optional Worker variable `SEAT_THRESHOLDS` to a JSON string to override any scoring defaults:
 
